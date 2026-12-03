@@ -1,0 +1,690 @@
+
+/* ==========================================
+   GLOBAL STYLES
+========================================== */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.diseases-page {
+  min-height: 100vh;
+  background: #F8FAFC;
+  color: #243447;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.diseases-page button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.diseases-page a {
+  text-decoration: none;
+}
+
+/* ==========================================
+   HEADER AND NAVIGATION
+========================================== */
+
+.disease-header {
+  background: #0F294A;
+  color: white;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+}
+
+.disease-nav {
+  max-width: 1280px;
+  margin: auto;
+  padding: 18px 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.disease-logo {
+  font-size: 25px;
+  font-weight: 800;
+  color: white;
+}
+
+.disease-logo span {
+  color: #7DD3FC;
+}
+
+.disease-nav nav {
+  display: flex;
+  align-items: center;
+  gap: 35px;
+}
+
+.disease-nav nav a {
+  color: #E0F2FE;
+  font-size: 15px;
+  font-weight: 500;
+  transition: 0.3s;
+}
+
+.disease-nav nav a:hover,
+.disease-nav nav a.active {
+  color: #7DD3FC;
+}
+
+/* ==========================================
+   HERO SECTION
+========================================== */
+
+.disease-hero {
+  background: linear-gradient(
+    135deg,
+    #0F294A,
+    #164B78,
+    #256B9A
+  );
+
+  padding: 85px 20px 95px;
+  text-align: center;
+  color: white;
+}
+
+.disease-hero-content {
+  max-width: 850px;
+  margin: auto;
+}
+
+.disease-label {
+  display: inline-block;
+  color: #BAE6FD;
+  border: 1px solid rgba(125, 211, 252, 0.4);
+  background: rgba(255, 255, 255, 0.08);
+  padding: 10px 20px;
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 25px;
+}
+
+.disease-hero h1 {
+  font-size: 48px;
+  line-height: 1.25;
+  font-weight: 800;
+  margin-bottom: 20px;
+}
+
+.disease-hero h1 span {
+  color: #7DD3FC;
+}
+
+.disease-hero p {
+  max-width: 680px;
+  margin: 0 auto 35px;
+  color: #E0F2FE;
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+/* ==========================================
+   SEARCH BAR
+========================================== */
+
+.disease-search {
+  max-width: 720px;
+  margin: auto;
+  background: white;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 20px;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.disease-search span {
+  font-size: 22px;
+}
+
+.disease-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 15px 5px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #0F294A;
+  font-size: 15px;
+}
+
+.disease-search input::placeholder {
+  color: #94A3B8;
+}
+
+.disease-search button {
+  border: none;
+  background: #E0F2FE;
+  color: #0F294A;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 14px;
+}
+
+/* ==========================================
+   MAIN CONTENT
+========================================== */
+
+.disease-main {
+  max-width: 1280px;
+  margin: auto;
+  padding: 65px 30px 90px;
+}
+
+/* ==========================================
+   FILTER SECTION
+========================================== */
+
+.filter-section {
+  margin-bottom: 55px;
+}
+
+.filter-section h3 {
+  color: #0F294A;
+  font-size: 19px;
+  margin-bottom: 22px;
+}
+
+.filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.filter-pill {
+  padding: 12px 22px;
+  border: 1px solid #BAE6FD;
+  border-radius: 30px;
+  background: #E0F2FE;
+  color: #0F294A;
+  font-size: 14px;
+  font-weight: 600;
+  transition: 0.3s;
+}
+
+.filter-pill:hover {
+  background: #BAE6FD;
+  transform: translateY(-2px);
+}
+
+.filter-pill.selected {
+  background: #0F294A;
+  border-color: #0F294A;
+  color: white;
+}
+
+/* ==========================================
+   RESULTS HEADING
+========================================== */
+
+.results-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.results-heading h2 {
+  font-size: 28px;
+  color: #0F294A;
+  margin-bottom: 8px;
+}
+
+.results-heading p {
+  font-size: 14px;
+  color: #64748B;
+}
+
+.results-count {
+  background: #E0F2FE;
+  color: #0F294A;
+  padding: 10px 18px;
+  border-radius: 25px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ==========================================
+   DISEASE CARDS
+========================================== */
+
+.disease-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 25px;
+}
+
+.disease-card {
+  background: white;
+  padding: 28px;
+  border-radius: 16px;
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 4px 15px rgba(15, 41, 74, 0.04);
+  transition: all 0.3s ease;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  min-height: 300px;
+}
+
+.disease-card:hover,
+.disease-card:focus-visible {
+  transform: translateY(-7px);
+  border-color: #7DD3FC;
+  box-shadow: 0 12px 28px rgba(15, 41, 74, 0.12);
+  outline: none;
+}
+
+/* INHERITANCE BADGE */
+
+.inheritance-badge {
+  display: inline-block;
+  align-self: flex-start;
+  background: #E0F2FE;
+  color: #075985;
+  border: 1px solid #BAE6FD;
+  border-radius: 25px;
+  padding: 7px 13px;
+  font-size: 11px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+
+/* DISEASE TITLE */
+
+.disease-card h3 {
+  color: #0F294A;
+  font-size: 21px;
+  font-weight: 750;
+  margin-bottom: 13px;
+  line-height: 1.4;
+}
+
+/* DISEASE SUMMARY */
+
+.disease-summary {
+  color: #64748B;
+  font-size: 14px;
+  line-height: 1.8;
+  margin-bottom: 22px;
+}
+
+/* GENE INFORMATION */
+
+.gene-info {
+  background: #F0F9FF;
+  border-radius: 10px;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: auto;
+}
+
+.gene-info span {
+  color: #64748B;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.gene-info strong {
+  color: #0F294A;
+  font-size: 15px;
+}
+
+.gene-info small {
+  color: #0284C7;
+  font-size: 12px;
+}
+
+/* VIEW DETAILS */
+
+.card-link {
+  color: #0369A1;
+  font-weight: 700;
+  font-size: 14px;
+  margin-top: 20px;
+  transition: 0.3s;
+}
+
+.disease-card:hover .card-link {
+  color: #0F294A;
+}
+
+/* ==========================================
+   EMPTY STATE
+========================================== */
+
+.empty-state {
+  text-align: center;
+  background: white;
+  padding: 70px 25px;
+  border-radius: 18px;
+  border: 1px dashed #BAE6FD;
+  margin-top: 25px;
+}
+
+.empty-icon {
+  font-size: 55px;
+  margin-bottom: 20px;
+}
+
+.empty-state h2 {
+  color: #0F294A;
+  font-size: 26px;
+  margin-bottom: 15px;
+}
+
+.empty-state p {
+  max-width: 500px;
+  margin: auto;
+  color: #64748B;
+  line-height: 1.8;
+  font-size: 14px;
+}
+
+.reset-button {
+  margin-top: 25px;
+  background: #0F294A;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 13px 28px;
+  font-size: 14px;
+  font-weight: 700;
+  transition: 0.3s;
+}
+
+.reset-button:hover {
+  background: #2563A5;
+  transform: translateY(-3px);
+}
+
+/* ==========================================
+   MODAL OVERLAY
+========================================== */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(5, 20, 40, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  backdrop-filter: blur(5px);
+}
+
+/* ==========================================
+   MODAL CONTENT
+========================================== */
+
+.disease-modal {
+  position: relative;
+  width: 100%;
+  max-width: 750px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: white;
+  padding: 40px;
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  animation: modalAppear 0.3s ease;
+}
+
+@keyframes modalAppear {
+  from {
+    opacity: 0;
+    transform: translateY(25px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* CLOSE BUTTON */
+
+.modal-close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: 50%;
+  background: #E0F2FE;
+  color: #0F294A;
+  font-size: 18px;
+  transition: 0.3s;
+}
+
+.modal-close:hover {
+  background: #0F294A;
+  color: white;
+}
+
+/* MODAL TITLE */
+
+.disease-modal > h2 {
+  color: #0F294A;
+  font-size: 30px;
+  margin-bottom: 10px;
+  padding-right: 35px;
+}
+
+.modal-gene {
+  color: #0284C7;
+  font-size: 14px;
+  margin-bottom: 28px;
+}
+
+/* DETAIL BOXES */
+
+.detail-box {
+  background: #F0F9FF;
+  border: 1px solid #D7EEFC;
+  border-radius: 12px;
+  padding: 22px;
+  margin-bottom: 16px;
+}
+
+.detail-box h3 {
+  color: #0F294A;
+  font-size: 17px;
+  margin-bottom: 12px;
+}
+
+.detail-box p {
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.detail-box ul {
+  padding-left: 22px;
+  color: #475569;
+}
+
+.detail-box li {
+  padding: 5px 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* MODAL DISCLAIMER */
+
+.modal-disclaimer {
+  background: #FFF7ED;
+  border-left: 4px solid #F59E0B;
+  padding: 15px;
+  color: #78350F;
+  font-size: 13px;
+  line-height: 1.7;
+  margin-top: 20px;
+  border-radius: 5px;
+}
+
+/* MODAL BUTTON */
+
+.modal-done {
+  background: #0F294A;
+  color: white;
+  border: none;
+  padding: 13px 30px;
+  border-radius: 8px;
+  font-weight: 700;
+  margin-top: 22px;
+  transition: 0.3s;
+}
+
+.modal-done:hover {
+  background: #2563A5;
+}
+
+/* ==========================================
+   FOOTER
+========================================== */
+
+.disease-footer {
+  background: #0F294A;
+  color: white;
+  text-align: center;
+  padding: 45px 20px 25px;
+}
+
+.disease-footer h3 {
+  color: #7DD3FC;
+  font-size: 25px;
+  margin-bottom: 15px;
+}
+
+.disease-footer p {
+  color: #CBD5E1;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.disease-footer .copyright {
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  margin-top: 25px;
+  padding-top: 20px;
+  color: #94A3B8;
+  font-size: 12px;
+}
+
+/* ==========================================
+   RESPONSIVE DESIGN
+========================================== */
+
+@media (max-width: 1000px) {
+  .disease-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .disease-hero h1 {
+    font-size: 40px;
+  }
+}
+
+@media (max-width: 650px) {
+  .disease-nav {
+    padding: 16px 18px;
+  }
+
+  .disease-logo {
+    font-size: 21px;
+  }
+
+  .disease-nav nav {
+    gap: 15px;
+  }
+
+  .disease-nav nav a {
+    font-size: 13px;
+  }
+
+  .disease-hero {
+    padding: 65px 18px;
+  }
+
+  .disease-hero h1 {
+    font-size: 33px;
+  }
+
+  .disease-hero p {
+    font-size: 14px;
+  }
+
+  .disease-search {
+    padding: 7px 12px;
+  }
+
+  .disease-search input {
+    font-size: 12px;
+  }
+
+  .disease-main {
+    padding: 45px 18px 65px;
+  }
+
+  .filter-section {
+    margin-bottom: 40px;
+  }
+
+  .filter-pills {
+    gap: 9px;
+  }
+
+  .filter-pill {
+    padding: 10px 14px;
+    font-size: 12px;
+  }
+
+  .results-heading {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .results-heading h2 {
+    font-size: 24px;
+  }
+
+  .disease-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .disease-card {
+    padding: 25px;
+  }
+
+  .disease-modal {
+    padding: 30px 20px;
+    max-height: 92vh;
+  }
+
+  .disease-modal > h2 {
+    font-size: 24px;
+  }
+
+  .detail-box {
+    padding: 17px;
+  }
+}
