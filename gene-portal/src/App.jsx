@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { diseases, places, quiz, tips, te } from './data.js';
+import { places, quiz, tips, te } from './data.js';
+import { api } from './api.js';
 
-const nav = [['home','🏠','Home'],['diseases','🧬','Genetic Diseases'],['symptoms','🩺','Symptoms'],['medications','💊','Medications'],['doctors','👨‍⚕️','Doctors'],['hospitals','🏥','Hospitals'],['about','📖','About Genetics'],['resources','📁','Resources'],['contact','✉️','Contact']];
+const nav = [['home','🏠','Home'],['diseases','🧬','Genetic Diseases'],['genes','🔬','Gene Explorer'],['symptoms','🩺','Symptoms'],['medications','💊','Medications'],['doctors','👨‍⚕️','Doctors'],['hospitals','🏥','Hospitals'],['about','📖','About Genetics'],['resources','📁','Resources'],['contact','✉️','Contact']];
 const quick = [['diseases','🧬','Explore Genetic Diseases'],['symptoms','🩺','Check Symptoms'],['medications','💊','Find Medications'],['doctors','👨‍⚕️','Locate Doctors'],['hospitals','🏥','Find Hospitals']];
 const go = id => { window.location.hash = id; };
 const read = () => window.location.hash.slice(1) || 'home';
@@ -13,7 +14,45 @@ function useSaved(key, start) {
   return [value, set];
 }
 
-function Symptoms({ open }) {
+// Loads a list from the API; reloads whenever `key` changes
+function useList(path, key) {
+  const [state, set] = useState({ data: [], loading: true, error: '' });
+  useEffect(() => {
+    let live = true;
+    set(s => ({ ...s, loading: true, error: '' }));
+    api(path).then(r => live && set({ data: r.data, loading: false, error: '' }))
+      .catch(e => live && set({ data: [], loading: false, error: e.message }));
+    return () => { live = false; };
+  }, [path, key]);
+  return state;
+}
+
+function Status({ list, what }) {
+  if (list.error) return <p className="note" role="alert">⚠️ {list.error}</p>;
+  if (list.loading && !list.data.length) return <p className="note">Loading {what}…</p>;
+  if (!list.data.length) return <p className="note">No {what} added yet.</p>;
+  return null;
+}
+
+function Genes() {
+  const [q, setQ] = useState('');
+  const list = useList(`genes?q=${encodeURIComponent(q)}`);
+  return <>
+    <label>Search by symbol or name<input value={q} onChange={e => setQ(e.target.value)} placeholder="e.g. HBB" /></label>
+    <Status list={list} what="genes" />
+    {list.data.map(g => <div className="box" key={g.id}><b>{g.symbol}</b> — {g.name}<p>{g.function}</p><p>Chromosome {g.chromosome} · {g.inheritance}</p><p><b>Disorders:</b> {g.disorders.join(', ')}</p></div>)}
+  </>;
+}
+
+function Resources() {
+  const list = useList('resources');
+  return <>
+    <Status list={list} what="resources" />
+    {list.data.map(r => <a className="box row" key={r.id} href={r.url} target="_blank" rel="noreferrer"><span><b>{r.title}</b><br /><small>{r.category}</small></span><span>↗</span></a>)}
+  </>;
+}
+
+function Symptoms({ open, diseases }) {
   const [picked, setPicked] = useState([]);
   const all = [...new Set(diseases.flatMap(d => d.symptoms))];
   const matches = diseases.map(d => ({ d, n: d.symptoms.filter(s => picked.includes(s)).length })).filter(m => m.n).sort((a, b) => b.n - a.n);
@@ -58,6 +97,19 @@ export default function App() {
   const [selected, setSelected] = useState(null);
   const [tip, setTip] = useState(0), [percent, setPercent] = useState(0);
   const [toast, setToast] = useState(''), [msg, setMsg] = useState('');
+  const list = useList('diseases', page);
+  const diseases = list.data;
+  const [sending, setSending] = useState(false);
+  const send = async e => {
+    e.preventDefault();
+    const form = e.target;
+    setSending(true);
+    try {
+      const r = await api('enquiries', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(form))) });
+      form.reset(); setMsg(''); setToast(r.message);
+    } catch (err) { setToast(err.message); }
+    setSending(false);
+  };
   const t = s => (lang === 'te' && te[s]) || s;
 
   useEffect(() => {
@@ -96,19 +148,20 @@ export default function App() {
           <h2 className="title">{t('Quick Access')}</h2>
           <div className="quick">{quick.map(([id, icon, label]) => <button key={id} onClick={() => go(id)}><i>{icon}</i>{label}</button>)}</div>
           <div className="cards">
-            <div className="card"><div className="head">🧬 Popular Genetic Diseases<button onClick={() => go('diseases')}>View All →</button></div>{diseases.slice(0, 3).map(row)}</div>
+            <div className="card"><div className="head">🧬 Popular Genetic Diseases<button onClick={() => go('diseases')}>View All →</button></div><Status list={list} what="diseases" />{diseases.slice(0, 3).map(row)}</div>
             <div className="card pad"><h3>💡 Did You Know?</h3><div className="know"><img src="images/bulb.png" alt="" /><p>{tips[tip]}</p></div><button className="btn light" onClick={() => go('about')}>Learn More →</button></div>
             <div className="card"><div className="head">📊 Genetic Insights</div><div className="insight"><div className="ring" style={{ '--p': `${percent}%` }}><b>{percent}%</b></div><p>of genetic diseases can be early detected with proper testing.<small>Illustrative figure</small></p></div><p className="together">👨‍👩‍👧‍👦 Together for a Healthier Tomorrow</p></div>
           </div>
         </> : <section className="page">
           <h2 className="title">{t(title)}</h2>
-          {page === 'diseases' && <><div className="chips">{['All', 'Dominant', 'Recessive', 'X-linked'].map(x => <button key={x} className={type === x ? 'on' : ''} onClick={() => setType(x)}>{x}</button>)}</div><div className="card">{diseases.filter(d => type === 'All' || d.type === type).map(row)}</div></>}
-          {page === 'symptoms' && <Symptoms open={setSelected} />}
-          {page === 'medications' && <>{diseases.map(d => <div className="box" key={d.name}><b>{d.name}</b><p>{d.care}</p></div>)}<p className="note">Take medicines only as your doctor advises.</p></>}
+          {page === 'diseases' && <><div className="chips">{['All', 'Dominant', 'Recessive', 'X-linked'].map(x => <button key={x} className={type === x ? 'on' : ''} onClick={() => setType(x)}>{x}</button>)}</div><Status list={list} what="diseases" /><div className="card">{diseases.filter(d => type === 'All' || d.type === type).map(row)}</div></>}
+          {page === 'symptoms' && <><Status list={list} what="diseases" /><Symptoms open={setSelected} diseases={diseases} /></>}
+          {page === 'genes' && <Genes />}
+          {page === 'medications' && <><Status list={list} what="diseases" />{diseases.map(d => <div className="box" key={d.name}><b>{d.name}</b><p>{d.care}</p></div>)}<p className="note">Take medicines only as your doctor advises.</p></>}
           {(page === 'doctors' || page === 'hospitals') && <Finder key={page} kind={page} />}
           {page === 'about' && <About />}
-          {page === 'resources' && [['MedlinePlus Genetics', 'https://medlineplus.gov/genetics/'], ['National Sickle Cell Mission', 'https://sickle.nhm.gov.in'], ['Orphanet (rare diseases)', 'https://www.orpha.net']].map(([n, u]) => <a className="box row" key={u} href={u} target="_blank" rel="noreferrer"><b>{n}</b><span>↗</span></a>)}
-          {page === 'contact' && <form className="box" onSubmit={e => { e.preventDefault(); e.target.reset(); setMsg(''); setToast('Message sent (demo)'); }}><label>Name<input required /></label><label>Email<input type="email" required /></label><label>Message<textarea required rows="4" maxLength="200" value={msg} onChange={e => setMsg(e.target.value)} /></label><small>{msg.length}/200</small><button className="btn">Send message</button></form>}
+          {page === 'resources' && <Resources />}
+          {page === 'contact' && <form className="box" onSubmit={send}><label>Name<input name="name" required minLength="2" /></label><label>Email<input name="email" type="email" required /></label><label>Message<textarea name="message" required minLength="5" rows="4" maxLength="200" value={msg} onChange={e => setMsg(e.target.value)} /></label><small>{msg.length}/200</small><button className="btn" disabled={sending}>{sending ? 'Sending…' : 'Send message'}</button></form>}
         </section>}
       </main>
       <footer><img src="images/foot.png" alt="" /><p>Genetics for a Healthier, Informed and Empowered Society</p><div>{[['▶', 'https://youtube.com', 'YouTube'], ['in', 'https://linkedin.com', 'LinkedIn'], ['𝕏', 'https://x.com', 'X']].map(([i, u, n]) => <a key={n} href={u} aria-label={n} target="_blank" rel="noreferrer">{i}</a>)} Stay Connected</div></footer>

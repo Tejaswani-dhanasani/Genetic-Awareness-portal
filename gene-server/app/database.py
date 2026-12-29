@@ -1,3 +1,4 @@
+
 import os
 from pymongo import MongoClient
 from dotenv import load_dotenv
@@ -5,11 +6,23 @@ from dotenv import load_dotenv
 load_dotenv()
 
 MONGO_URI = os.getenv("MONGO_URI")
-DATABASE_NAME = os.getenv("DATABASE_NAME")
+DATABASE_NAME = os.getenv("DATABASE_NAME", "geneaware")
 
-client = MongoClient(MONGO_URI)
+if not MONGO_URI:
+    raise ValueError("MONGO_URI is missing from .env file")
 
-database = client[DATABASE_NAME]
+client = MongoClient(
+    MONGO_URI,
+    serverSelectionTimeoutMS=10000
+)
+
+db = client[DATABASE_NAME]
+
 
 def get_database():
-    return database
+    return db
+
+
+def check_connection():
+    client.admin.command("ping")
+    return True
